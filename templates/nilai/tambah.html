@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Input Nilai - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0 text-dark">Input Nilai Mahasiswa</h3>
+    <a href="{{ url_for('nilai.index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Kembali
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-xl-8 col-lg-10 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" action="{{ url_for('nilai.tambah') }}">
+                    
+                    <div class="alert alert-info border-0 shadow-sm mb-4">
+                        <i class="fas fa-info-circle me-2"></i>Pastikan data mahasiswa dan mata kuliah sudah terdaftar di sistem.
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Mahasiswa <span class="text-danger">*</span></label>
+                            <select name="mahasiswa_id" class="form-select" required>
+                                <option value="" disabled selected>-- Pilih Mahasiswa --</option>
+                                {% for m in mahasiswa_list %}
+                                    <option value="{{ m.id }}" {% if request.args.get('mahasiswa_id')|int == m.id %}selected{% endif %}>
+                                        {{ m.nim }} - {{ m.nama }} ({{ m.jurusan }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Mata Kuliah <span class="text-danger">*</span></label>
+                            <select name="matakuliah_id" class="form-select" required>
+                                <option value="" disabled selected>-- Pilih Mata Kuliah --</option>
+                                {% for mk in matakuliah_list %}
+                                    <option value="{{ mk.id }}">
+                                        {{ mk.kode }} - {{ mk.nama }} ({{ mk.sks }} SKS)
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Semester <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="semester" required min="1" max="14" value="1" placeholder="Semester keberapa">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Tahun Akademik <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="tahun_akademik" required value="2023/2024 Genap" placeholder="Contoh: 2023/2024 Ganjil">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-primary">Nilai Angka (0-100) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control border-primary" name="nilai_angka" required min="0" max="100" step="0.1" placeholder="Contoh: 85.5">
+                            <small class="text-muted mt-1 d-block">Nilai huruf & mutu akan dikalkulasi otomatis.</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-5 border-top pt-4">
+                        <button type="reset" class="btn btn-light">Reset</button>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-save me-2"></i>Simpan Nilai
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

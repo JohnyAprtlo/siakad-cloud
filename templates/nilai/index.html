@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Manajemen Nilai - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0 text-dark">Manajemen Nilai</h3>
+    {% if current_user.role in ['admin', 'dosen'] %}
+    <a href="{{ url_for('nilai.tambah') }}" class="btn btn-primary shadow-sm rounded-pill px-4">
+        <i class="fas fa-plus me-2"></i>Input Nilai
+    </a>
+    {% endif %}
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <!-- Filter Form -->
+        <form method="GET" action="{{ url_for('nilai.index') }}" class="row g-3 mb-4 bg-light p-3 rounded">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold text-muted small">Tahun Akademik</label>
+                <select name="tahun_akademik" class="form-select border-0 shadow-sm">
+                    <option value="">Semua Tahun Akademik</option>
+                    {% for t in tahun_akademik_list %}
+                        <option value="{{ t }}" {% if t == tahun_akademik_filter %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-semibold text-muted small">Mata Kuliah</label>
+                <select name="matakuliah_id" class="form-select border-0 shadow-sm">
+                    <option value="">Semua Mata Kuliah</option>
+                    {% for mk in matakuliah_list %}
+                        <option value="{{ mk.id }}" {% if mk.id == matakuliah_filter %}selected{% endif %}>{{ mk.kode }} - {{ mk.nama }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100 shadow-sm">Filter</button>
+            </div>
+        </form>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>NIM</th>
+                        <th>Mahasiswa</th>
+                        <th>Mata Kuliah</th>
+                        <th>Tahun Akademik</th>
+                        <th class="text-center">Nilai Angka</th>
+                        <th class="text-center">Nilai Huruf</th>
+                        {% if current_user.role in ['admin', 'dosen'] %}
+                        <th class="text-center">Aksi</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in nilai_list %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ n.mahasiswa.nim }}</span></td>
+                        <td class="fw-medium text-dark">{{ n.mahasiswa.nama }}</td>
+                        <td>
+                            <div>{{ n.mata_kuliah.nama }}</div>
+                            <small class="text-muted">{{ n.mata_kuliah.kode }}</small>
+                        </td>
+                        <td>{{ n.tahun_akademik }}</td>
+                        <td class="text-center fw-bold">{{ n.nilai_angka }}</td>
+                        <td class="text-center">
+                            <span class="badge {% if n.nilai_huruf.startswith('A') %}bg-success{% elif n.nilai_huruf.startswith('B') %}bg-primary{% elif n.nilai_huruf.startswith('C') %}bg-warning{% else %}bg-danger{% endif %} text-white fs-6">
+                                {{ n.nilai_huruf }}
+                            </span>
+                        </td>
+                        {% if current_user.role in ['admin', 'dosen'] %}
+                        <td class="text-center">
+                            {% if current_user.role == 'admin' %}
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('nilai.edit', id=n.id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('nilai.hapus', id=n.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus nilai ini?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <span class="text-muted" title="Nilai Terkunci. Hubungi Admin untuk merubah.">
+                                <i class="fas fa-lock text-secondary bg-light p-2 rounded-circle"></i>
+                            </span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-file-excel fs-1 mb-3 d-block text-light"></i>
+                            Belum ada data nilai yang sesuai.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

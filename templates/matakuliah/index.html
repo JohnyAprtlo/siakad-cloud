@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Mata Kuliah - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0 text-dark">Data Mata Kuliah</h3>
+    {% if current_user.role in ['admin', 'dosen'] %}
+    <a href="{{ url_for('matakuliah.tambah') }}" class="btn btn-primary shadow-sm rounded-pill px-4">
+        <i class="fas fa-plus me-2"></i>Tambah Mata Kuliah
+    </a>
+    {% endif %}
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <!-- Filter and Search -->
+        <form method="GET" action="{{ url_for('matakuliah.index') }}" class="row g-3 mb-4">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" name="search" placeholder="Cari Kode MK, Nama MK..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="semester" class="form-select">
+                    <option value="">Semua Semester</option>
+                    {% for s in semester_list %}
+                        <option value="{{ s }}" {% if s == semester_filter %}selected{% endif %}>Semester {{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Cari & Filter</button>
+            </div>
+        </form>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Kode MK</th>
+                        <th>Mata Kuliah</th>
+                        <th>SKS</th>
+                        <th>Semester</th>
+                        <th>Jurusan</th>
+                        <th>Dosen Pengampu</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mk in matakuliah_list %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ mk.kode }}</span></td>
+                        <td class="fw-medium text-dark">{{ mk.nama }}</td>
+                        <td>{{ mk.sks }}</td>
+                        <td><span class="badge bg-info bg-opacity-10 text-info">Smt {{ mk.semester }}</span></td>
+                        <td>{{ mk.jurusan }}</td>
+                        <td>
+                            {% if mk.dosen %}
+                                <div class="d-flex align-items-center">
+                                    <img src="https://ui-avatars.com/api/?name={{ mk.dosen.nama }}&background=random" class="rounded-circle me-2" width="24" height="24" alt="Avatar">
+                                    {{ mk.dosen.nama }}
+                                </div>
+                            {% else %}
+                                <span class="text-muted fst-italic">Belum diatur</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('matakuliah.detail', id=mk.id) }}" class="btn btn-sm btn-outline-info" title="Detail">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if current_user.role in ['admin', 'dosen'] %}
+                                <a href="{{ url_for('matakuliah.edit', id=mk.id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('matakuliah.hapus', id=mk.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus mata kuliah ini?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox fs-2 mb-3 d-block text-light"></i>
+                            Tidak ada data mata kuliah yang ditemukan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

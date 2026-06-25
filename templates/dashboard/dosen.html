@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Dosen - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1 text-dark">Selamat Datang, {{ current_user.nama }}! 👋</h2>
+        <p class="text-muted mb-0">Tahun Akademik 2023/2024 Genap</p>
+    </div>
+    <div class="text-end d-none d-md-block">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fs-6">Dosen Pengajar</span>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Total MK -->
+    <div class="col-xl-4 col-md-6">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid var(--primary-color) !important;">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">Mata Kuliah Diampu</h6>
+                    <h3 class="fw-bold mb-0 text-dark">{{ total_mk_diampu }} <span class="fs-6 text-muted fw-normal">Kelas</span></h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3">
+                    <i class="fas fa-book fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Mahasiswa -->
+    <div class="col-xl-4 col-md-6">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid var(--success-color) !important;">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">Total Mahasiswa Diajar</h6>
+                    <h3 class="fw-bold mb-0 text-dark">{{ total_mahasiswa_diajar }} <span class="fs-6 text-muted fw-normal">Orang</span></h3>
+                </div>
+                <div class="bg-success bg-opacity-10 text-success rounded-circle p-3">
+                    <i class="fas fa-users fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Jadwal -->
+    <div class="col-xl-4 col-md-12">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid var(--info-color) !important;">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">Jadwal Hari Ini</h6>
+                    <h4 class="fw-bold mb-0 text-dark">Tidak ada kelas</h4>
+                </div>
+                <div class="bg-info bg-opacity-10 text-info rounded-circle p-3">
+                    <i class="fas fa-calendar-day fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- List Mata Kuliah -->
+    <div class="col-lg-6">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Daftar Mata Kuliah Saya</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4">Kode MK</th>
+                                <th>Mata Kuliah</th>
+                                <th>SKS</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mk in matakuliah_diampu %}
+                            <tr>
+                                <td class="px-4"><span class="badge bg-light text-dark border">{{ mk.kode }}</span></td>
+                                <td class="fw-medium text-dark">{{ mk.nama }}</td>
+                                <td>{{ mk.sks }} SKS</td>
+                                <td class="text-center">
+                                    <a href="{{ url_for('matakuliah.detail', id=mk.id) }}" class="btn btn-sm btn-outline-info rounded-pill px-3">Detail</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    Anda belum ditugaskan untuk mengampu mata kuliah apapun.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aktivitas Input Nilai -->
+    <div class="col-lg-6">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Aktivitas Input Nilai Terakhir</h6>
+                <a href="{{ url_for('nilai.tambah') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>Input Nilai</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4">NIM</th>
+                                <th>Nama Mahasiswa</th>
+                                <th>Mata Kuliah</th>
+                                <th class="text-center">Nilai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for n in nilai_terbaru_dosen %}
+                            <tr>
+                                <td class="px-4"><span class="badge bg-light text-dark border">{{ n.mahasiswa.nim }}</span></td>
+                                <td>{{ n.mahasiswa.nama }}</td>
+                                <td class="text-muted small">{{ n.mata_kuliah.kode }}</td>
+                                <td class="text-center fw-bold text-dark">{{ n.nilai_angka }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    Belum ada data nilai yang diinput.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

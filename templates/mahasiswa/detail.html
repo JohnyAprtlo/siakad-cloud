@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Mahasiswa - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0 text-dark">Detail Mahasiswa</h3>
+    <a href="{{ url_for('mahasiswa.index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Kembali
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Profil Card -->
+    <div class="col-lg-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                <img src="https://ui-avatars.com/api/?name={{ mahasiswa.nama }}&background=random&size=120" class="rounded-circle mb-3 shadow-sm" alt="Avatar">
+                <h4 class="fw-bold mb-1">{{ mahasiswa.nama }}</h4>
+                <p class="text-muted mb-3">{{ mahasiswa.nim }}</p>
+                
+                <div class="mb-4">
+                    {% if mahasiswa.status == 'Aktif' %}
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 fs-6 rounded-pill">Status: Aktif</span>
+                    {% elif mahasiswa.status == 'Cuti' %}
+                        <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 fs-6 rounded-pill">Status: Cuti</span>
+                    {% elif mahasiswa.status == 'Lulus' %}
+                        <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 fs-6 rounded-pill">Status: Lulus</span>
+                    {% else %}
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 fs-6 rounded-pill">Status: {{ mahasiswa.status }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between px-3 pt-3 border-top">
+                    <div>
+                        <h6 class="text-muted mb-0 small">IPK</h6>
+                        <h5 class="fw-bold text-primary mb-0">{{ ipk }}</h5>
+                    </div>
+                    <div class="border-start"></div>
+                    <div>
+                        <h6 class="text-muted mb-0 small">Total SKS</h6>
+                        <h5 class="fw-bold text-success mb-0">{{ total_sks }}</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informasi Detail Card -->
+    <div class="col-lg-8">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold text-primary">Informasi Akademik & Pribadi</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Jurusan</div>
+                    <div class="col-sm-8 fw-medium">{{ mahasiswa.jurusan }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Program Studi</div>
+                    <div class="col-sm-8 fw-medium">{{ mahasiswa.program_studi }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Angkatan</div>
+                    <div class="col-sm-8 fw-medium">{{ mahasiswa.angkatan }}</div>
+                </div>
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Email</div>
+                    <div class="col-sm-8 fw-medium">{{ mahasiswa.email }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Jenis Kelamin</div>
+                    <div class="col-sm-8 fw-medium">{{ mahasiswa.jenis_kelamin }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">No. Handphone</div>
+                    <div class="col-sm-8 fw-medium">{{ mahasiswa.no_hp or '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Alamat Lengkap</div>
+                    <div class="col-sm-8 fw-medium">{{ mahasiswa.alamat or '-' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transkrip Nilai Card -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-primary">Transkrip Nilai Sementara</h5>
+        {% if current_user.role in ['admin', 'dosen'] %}
+        <a href="{{ url_for('nilai.tambah') }}?mahasiswa_id={{ mahasiswa.id }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-plus me-1"></i>Input Nilai
+        </a>
+        {% endif %}
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4">Kode MK</th>
+                        <th>Mata Kuliah</th>
+                        <th>SKS</th>
+                        <th>Semester</th>
+                        <th>Nilai Angka</th>
+                        <th>Nilai Huruf</th>
+                        <th>Mutu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in nilai_list %}
+                    <tr>
+                        <td class="px-4"><span class="badge bg-light text-dark border">{{ n.mata_kuliah.kode }}</span></td>
+                        <td class="fw-medium text-dark">{{ n.mata_kuliah.nama }}</td>
+                        <td>{{ n.mata_kuliah.sks }}</td>
+                        <td>{{ n.semester }}</td>
+                        <td>{{ n.nilai_angka }}</td>
+                        <td>
+                            <span class="badge {% if n.nilai_huruf.startswith('A') %}bg-success{% elif n.nilai_huruf.startswith('B') %}bg-primary{% elif n.nilai_huruf.startswith('C') %}bg-warning{% else %}bg-danger{% endif %} text-white fs-6">
+                                {{ n.nilai_huruf }}
+                            </span>
+                        </td>
+                        <td>{{ (n.nilai_mutu * n.mata_kuliah.sks)|round(2) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox fs-2 mb-3 d-block text-light"></i>
+                            Belum ada data nilai.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Mata Kuliah - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0 text-dark">Tambah Mata Kuliah</h3>
+    <a href="{{ url_for('matakuliah.index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Kembali
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-xl-8 col-lg-10 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" action="{{ url_for('matakuliah.tambah') }}">
+                    
+                    <h5 class="mb-4 text-primary border-bottom pb-2">Informasi Mata Kuliah</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Kode MK <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="kode" required placeholder="Contoh: IF101">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Nama Mata Kuliah <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="nama" required placeholder="Contoh: Algoritma dan Pemrograman">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">SKS <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="sks" required min="1" max="6" value="3">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Semester <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="semester" required min="1" max="8" value="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Jurusan <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="jurusan" required placeholder="Contoh: Teknik Informatika">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Dosen Pengampu</label>
+                            <select name="dosen_id" class="form-select">
+                                <option value="">-- Pilih Dosen --</option>
+                                {% for dosen in dosen_list %}
+                                    <option value="{{ dosen.id }}">{{ dosen.nama }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <label class="form-label fw-semibold">Deskripsi Singkat</label>
+                            <textarea class="form-control" name="deskripsi" rows="3" placeholder="Deskripsi mata kuliah (opsional)"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-5">
+                        <button type="reset" class="btn btn-light">Reset</button>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-save me-2"></i>Simpan Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

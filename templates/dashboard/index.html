@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0 text-dark">Dashboard Overview</h2>
+    <div class="text-muted">
+        <i class="far fa-calendar-alt me-1"></i> Tahun Akademik 2023/2024 Genap
+    </div>
+</div>
+
+<!-- Statistik Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid var(--primary-color) !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-semibold mb-1">Total Mahasiswa</h6>
+                        <h3 class="fw-bold mb-0 text-dark">{{ total_mahasiswa }}</h3>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3">
+                        <i class="fas fa-users fs-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 text-sm">
+                    <span class="text-success fw-semibold"><i class="fas fa-arrow-up me-1"></i>{{ mahasiswa_aktif }}</span> 
+                    <span class="text-muted ms-1">Aktif</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid var(--success-color) !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-semibold mb-1">Total Mata Kuliah</h6>
+                        <h3 class="fw-bold mb-0 text-dark">{{ total_matakuliah }}</h3>
+                    </div>
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle p-3">
+                        <i class="fas fa-book-open fs-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 text-sm">
+                    <span class="text-muted">Semester Berjalan</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid var(--warning-color) !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-semibold mb-1">Total Dosen</h6>
+                        <h3 class="fw-bold mb-0 text-dark">{{ total_dosen }}</h3>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3">
+                        <i class="fas fa-chalkboard-teacher fs-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 text-sm">
+                    <span class="text-muted">Tenaga Pengajar Aktif</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid var(--info-color) !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-semibold mb-1">Rata-rata Nilai</h6>
+                        <h3 class="fw-bold mb-0 text-dark">{{ avg_nilai }}</h3>
+                    </div>
+                    <div class="bg-info bg-opacity-10 text-info rounded-circle p-3">
+                        <i class="fas fa-chart-line fs-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 text-sm">
+                    <span class="text-muted">Indeks Prestasi Keseluruhan</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Chart Jurusan -->
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Distribusi Mahasiswa per Jurusan</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="jurusanChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- List Mahasiswa Terbaru -->
+    <div class="col-lg-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Mahasiswa Baru Terdaftar</h6>
+                <a href="{{ url_for('mahasiswa.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-3">NIM</th>
+                                <th>Nama</th>
+                                <th>Jurusan</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in mahasiswa_terbaru %}
+                            <tr>
+                                <td class="px-3"><span class="badge bg-light text-dark border">{{ m.nim }}</span></td>
+                                <td class="fw-medium text-dark">{{ m.nama }}</td>
+                                <td>{{ m.jurusan }}</td>
+                                <td>
+                                    {% if m.status == 'Aktif' %}
+                                        <span class="badge bg-success bg-opacity-10 text-success">Aktif</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ m.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">Belum ada data mahasiswa</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Data for Jurusan Chart
+        const jurusanLabels = {{ jurusan_labels|tojson }};
+        const jurusanData = {{ jurusan_data|tojson }};
+        
+        if (jurusanLabels.length > 0) {
+            const ctxJurusan = document.getElementById('jurusanChart').getContext('2d');
+            new Chart(ctxJurusan, {
+                type: 'doughnut',
+                data: {
+                    labels: jurusanLabels,
+                    datasets: [{
+                        data: jurusanData,
+                        backgroundColor: [
+                            '#4361ee', '#4cc9f0', '#f72585', '#f8961e', '#4895ef'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: { family: "'Inter', sans-serif" }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

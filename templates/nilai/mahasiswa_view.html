@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}KHS Saya - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold mb-1 text-dark">Kartu Hasil Studi (KHS)</h3>
+    <p class="text-muted">Lihat transkrip nilai akademik Anda</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100 bg-primary text-white">
+            <div class="card-body p-4 text-center">
+                <img src="https://ui-avatars.com/api/?name={{ mahasiswa.nama }}&background=ffffff&color=4361ee" class="rounded-circle mb-3 shadow" width="100" height="100" alt="Avatar">
+                <h5 class="fw-bold mb-1">{{ mahasiswa.nama }}</h5>
+                <p class="mb-0 opacity-75">{{ mahasiswa.nim }}</p>
+                <div class="mt-3 pt-3 border-top border-light border-opacity-25 text-start">
+                    <p class="mb-1"><i class="fas fa-graduation-cap me-2 w-20px"></i>{{ mahasiswa.program_studi }}</p>
+                    <p class="mb-0"><i class="fas fa-calendar-alt me-2 w-20px"></i>Angkatan {{ mahasiswa.angkatan }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold text-primary">Rekapitulasi Nilai</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4">Mata Kuliah</th>
+                                <th>SKS</th>
+                                <th>Tahun Akademik</th>
+                                <th class="text-center">Nilai Angka</th>
+                                <th class="text-center">Huruf</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set total_sks = namespace(value=0) %}
+                            {% set total_mutu = namespace(value=0) %}
+                            
+                            {% for n in nilai_list %}
+                                {% set total_sks.value = total_sks.value + n.mata_kuliah.sks %}
+                                {% set total_mutu.value = total_mutu.value + (n.nilai_mutu * n.mata_kuliah.sks) %}
+                                
+                                <tr>
+                                    <td class="px-4">
+                                        <div class="fw-medium text-dark">{{ n.mata_kuliah.nama }}</div>
+                                        <small class="text-muted">{{ n.mata_kuliah.kode }}</small>
+                                    </td>
+                                    <td>{{ n.mata_kuliah.sks }}</td>
+                                    <td>{{ n.tahun_akademik }}</td>
+                                    <td class="text-center fw-bold">{{ n.nilai_angka }}</td>
+                                    <td class="text-center">
+                                        <span class="badge {% if n.nilai_huruf.startswith('A') %}bg-success{% elif n.nilai_huruf.startswith('B') %}bg-primary{% elif n.nilai_huruf.startswith('C') %}bg-warning{% else %}bg-danger{% endif %} text-white fs-6">
+                                            {{ n.nilai_huruf }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="fas fa-file-excel fs-1 mb-3 d-block text-light"></i>
+                                        Belum ada data KHS.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            
+                            {% if nilai_list %}
+                                <tr class="table-primary">
+                                    <td class="px-4 fw-bold text-end">TOTAL</td>
+                                    <td class="fw-bold">{{ total_sks.value }} SKS</td>
+                                    <td colspan="3" class="text-end px-4 fw-bold">
+                                        IPK: 
+                                        {% if total_sks.value > 0 %}
+                                            {{ "%.2f"|format(total_mutu.value / total_sks.value) }}
+                                        {% else %}
+                                            0.00
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

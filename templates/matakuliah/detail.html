@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Mata Kuliah - SIAKAD Cloud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0 text-dark">Detail Mata Kuliah</h3>
+    <a href="{{ url_for('matakuliah.index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Kembali
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="fas fa-book-open fs-1"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ matakuliah.nama }}</h4>
+                <p class="text-muted mb-3"><span class="badge bg-light text-dark border">{{ matakuliah.kode }}</span></p>
+                
+                <div class="d-flex justify-content-center gap-3 mb-4">
+                    <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 fs-6 rounded-pill">{{ matakuliah.sks }} SKS</span>
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 fs-6 rounded-pill">Semester {{ matakuliah.semester }}</span>
+                </div>
+
+                <div class="border-top pt-3 text-start">
+                    <h6 class="text-muted mb-2 small">Dosen Pengampu</h6>
+                    {% if matakuliah.dosen %}
+                        <div class="d-flex align-items-center">
+                            <img src="https://ui-avatars.com/api/?name={{ matakuliah.dosen.nama }}&background=random" class="rounded-circle me-2 shadow-sm" width="40" height="40" alt="Avatar">
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ matakuliah.dosen.nama }}</h6>
+                                <small class="text-muted">{{ matakuliah.dosen.email }}</small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="text-muted fst-italic mb-0">Belum ada dosen pengampu</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold text-primary">Informasi Mata Kuliah</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row mb-3">
+                    <div class="col-sm-3 text-muted">Jurusan</div>
+                    <div class="col-sm-9 fw-medium">{{ matakuliah.jurusan }}</div>
+                </div>
+                <hr>
+                <div class="mb-3">
+                    <div class="text-muted mb-2">Deskripsi Mata Kuliah</div>
+                    <p class="fw-medium text-justify" style="line-height: 1.6;">
+                        {{ matakuliah.deskripsi or 'Belum ada deskripsi untuk mata kuliah ini.' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daftar Mahasiswa Card -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-primary">Mahasiswa yang Mengambil ({{ nilai_list|length }})</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4">NIM</th>
+                        <th>Nama Mahasiswa</th>
+                        <th>Tahun Akademik</th>
+                        <th>Nilai Angka</th>
+                        <th>Nilai Huruf</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in nilai_list %}
+                    <tr>
+                        <td class="px-4"><span class="badge bg-light text-dark border">{{ n.mahasiswa.nim }}</span></td>
+                        <td class="fw-medium text-dark">{{ n.mahasiswa.nama }}</td>
+                        <td>{{ n.tahun_akademik }}</td>
+                        <td>{{ n.nilai_angka }}</td>
+                        <td>
+                            <span class="badge {% if n.nilai_huruf.startswith('A') %}bg-success{% elif n.nilai_huruf.startswith('B') %}bg-primary{% elif n.nilai_huruf.startswith('C') %}bg-warning{% else %}bg-danger{% endif %} text-white fs-6">
+                                {{ n.nilai_huruf }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">
+                            <i class="fas fa-users-slash fs-2 mb-3 d-block text-light"></i>
+                            Belum ada mahasiswa yang mengambil mata kuliah ini.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
